@@ -25,9 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -137,7 +134,6 @@ fun SenderScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Target Receiver IP & LAN Auto-Discovery
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = DarkCyberSurface),
@@ -340,7 +336,6 @@ fun SenderScreen(
 
         val isInputValid = remember(ipInput, portInput) { isValidIp(ipInput) && isValidPort(portInput) }
 
-        // Action Button: Start / Stop Stream
         val buttonText = when {
             isStreaming -> "توقف ارسال تصویر"
             !isInputValid -> "لطفاً آی‌پی و پورت معتبر وارد کنید"
@@ -417,7 +412,6 @@ fun SenderScreen(
         }
 
         AnimatedVisibility(visible = !isStreaming) {
-            // Hardware Video Encoder Settings Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(containerColor = DarkCyberSurface),
@@ -499,7 +493,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Codec selection
                 Text("فرمت کدگذاری", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
@@ -525,7 +518,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Bitrate Mode Selection
                 Text("حالت کنترل بیت‌ریت", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
@@ -561,7 +553,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Transport Protocol Selection
                 Text("پروتکل انتقال", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
@@ -587,7 +578,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Bitrate slider & presets
                 val maxBitrateVal = caps?.let { (it.maxBitrate / 1000).toFloat() } ?: 40000f
                 val minBitrateVal = caps?.let { (it.minBitrate / 1000).toFloat() } ?: 2000f
                 val clampedBitrate = config.bitrateKbps.toFloat().coerceIn(minBitrateVal, maxBitrateVal)
@@ -644,7 +634,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Frame rate
                 val maxFpsVal = caps?.maxFrameRate ?: 120
                 Text("فریم‌ریت هدف", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
@@ -681,7 +670,6 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Resolution Selector
                 if (viewModel.isQuestDevice) {
                     val aspectRatios = remember(resolutionOptions) {
                         resolutionOptions.map { it.category }.distinct().filter { it.isNotEmpty() }
@@ -794,71 +782,38 @@ fun SenderScreen(
         }
         }
 
-        // Diagnostics & Log Export Button + GitHub Link
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = {
-                    scope.launch {
-                        val result = withContext(Dispatchers.IO) {
-                            AppLogger.exportLogs(context)
-                        }
-                        logExportResult = result
-                        android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_LONG).show()
+        Button(
+            onClick = {
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        AppLogger.exportLogs(context)
                     }
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NeonCyan,
-                    contentColor = Color.Black
-                ),
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(56.dp)
-                    .testTag("export_logs_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Save,
-                    contentDescription = null,
-                    tint = Color.Black,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "خروجی گرفتن از لاگ",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Button(
-                onClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://github.com/Cathgao/ScreenLiveStream")
-                    )
-                    context.startActivity(intent)
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NeonCyan,
-                    contentColor = Color.Black
-                ),
-                shape = RoundedCornerShape(16.dp),
-                contentPadding = PaddingValues(0.dp),
-                modifier = Modifier
-                    .size(56.dp)
-                    .testTag("github_button")
-            ) {
-                Icon(
-                    imageVector = GithubIcon,
-                    contentDescription = "GitHub Repository",
-                    tint = Color.Black,
-                    modifier = Modifier.size(26.dp)
-                )
-            }
+                    logExportResult = result
+                    android.widget.Toast.makeText(context, result, android.widget.Toast.LENGTH_LONG).show()
+                }
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = NeonCyan,
+                contentColor = Color.Black
+            ),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+                .testTag("export_logs_button")
+        ) {
+            Icon(
+                imageVector = Icons.Default.Save,
+                contentDescription = null,
+                tint = Color.Black,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "خروجی گرفتن از لاگ",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         logExportResult?.let { status ->
@@ -876,7 +831,6 @@ fun SenderScreen(
             }
         }
 
-        // امضای سازنده در پایین صفحه
         Text(
             text = "made by @catboyxiokio",
             color = TextSecondary,
@@ -901,42 +855,4 @@ private fun isValidIp(ip: String): Boolean {
 private fun isValidPort(port: String): Boolean {
     val num = port.toIntOrNull() ?: return false
     return num in 1..65535
-}
-
-private val GithubIcon: ImageVector by lazy {
-    ImageVector.Builder(
-        name = "Github",
-        defaultWidth = 24.dp,
-        defaultHeight = 24.dp,
-        viewportWidth = 24f,
-        viewportHeight = 24f
-    ).path(fill = SolidColor(Color.Black)) {
-        moveTo(12f, 2f)
-        curveTo(6.477f, 2f, 2f, 6.484f, 2f, 12.017f)
-        curveTo(2f, 16.442f, 4.865f, 20.197f, 8.839f, 21.521f)
-        curveTo(9.339f, 21.613f, 9.521f, 21.304f, 9.521f, 21.038f)
-        curveTo(9.521f, 20.801f, 9.513f, 20.17f, 9.508f, 19.335f)
-        curveTo(6.726f, 19.94f, 6.139f, 17.992f, 6.139f, 17.992f)
-        curveTo(5.685f, 16.834f, 5.029f, 16.526f, 5.029f, 16.526f)
-        curveTo(4.121f, 15.906f, 5.09f, 15.918f, 5.09f, 15.918f)
-        curveTo(6.093f, 15.988f, 6.62f, 16.95f, 6.62f, 16.95f)
-        curveTo(7.512f, 18.48f, 8.961f, 18.038f, 9.53f, 17.782f)
-        curveTo(9.622f, 17.135f, 9.88f, 16.694f, 10.166f, 16.444f)
-        curveTo(7.946f, 16.191f, 5.611f, 15.331f, 5.611f, 11.493f)
-        curveTo(5.611f, 10.4f, 6.001f, 9.505f, 6.64f, 8.805f)
-        curveTo(6.537f, 8.552f, 6.194f, 7.533f, 6.738f, 6.155f)
-        curveTo(6.738f, 6.155f, 7.578f, 5.885f, 9.488f, 7.181f)
-        curveTo(10.287f, 6.959f, 11.142f, 6.848f, 11.992f, 6.844f)
-        curveTo(12.842f, 6.848f, 13.697f, 6.959f, 14.496f, 7.181f)
-        curveTo(16.406f, 5.885f, 17.246f, 6.155f, 17.246f, 6.155f)
-        curveTo(17.79f, 7.533f, 17.447f, 8.552f, 17.344f, 8.805f)
-        curveTo(17.983f, 9.505f, 18.373f, 10.4f, 18.373f, 11.493f)
-        curveTo(18.373f, 15.341f, 16.034f, 16.188f, 13.808f, 16.436f)
-        curveTo(14.167f, 16.745f, 14.486f, 17.356f, 14.486f, 18.291f)
-        curveTo(14.486f, 19.629f, 14.474f, 20.71f, 14.474f, 21.038f)
-        curveTo(14.474f, 21.306f, 14.654f, 21.618f, 15.162f, 21.52f)
-        curveTo(19.135f, 20.194f, 22f, 16.441f, 22f, 12.017f)
-        curveTo(22f, 6.484f, 17.523f, 2f, 12f, 2f)
-        close()
-    }.build()
 }
