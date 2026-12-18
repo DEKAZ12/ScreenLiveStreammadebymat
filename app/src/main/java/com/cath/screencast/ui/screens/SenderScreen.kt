@@ -137,7 +137,7 @@ fun SenderScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Target Receiver IP & LAN Auto-Discovery (Moved here above Start button)
+        // Target Receiver IP & LAN Auto-Discovery
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = DarkCyberSurface),
@@ -158,14 +158,14 @@ fun SenderScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "接收端目标 IP",
+                            text = "آی‌پی گیرنده مقصد",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = TextPrimary
                         )
                     }
 
                     IconButton(onClick = { viewModel.startLanScan() }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Scan LAN", tint = NeonCyan)
+                        Icon(Icons.Default.Refresh, contentDescription = "اسکن شبکه", tint = NeonCyan)
                     }
                 }
 
@@ -184,10 +184,10 @@ fun SenderScreen(
                             }
                         },
                         isError = isIpError,
-                        label = { Text("目标 IP 地址") },
+                        label = { Text("آدرس آی‌پی مقصد") },
                         supportingText = {
                             if (isIpError) {
-                                Text("请输入合法的 IPv4 地址", color = MaterialTheme.colorScheme.error)
+                                Text("آی‌پی معتبر وارد کنید", color = MaterialTheme.colorScheme.error)
                             }
                         },
                         modifier = Modifier.weight(2f),
@@ -210,7 +210,7 @@ fun SenderScreen(
                             }
                         },
                         isError = isPortError,
-                        label = { Text("端口") },
+                        label = { Text("پورت") },
                         supportingText = {
                             if (isPortError) {
                                 Text("1-65535", color = MaterialTheme.colorScheme.error)
@@ -230,7 +230,7 @@ fun SenderScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "局域网自动发现的接收端 (${discoveredDevices.size})",
+                    text = "دستگاه‌های پیدا شده در شبکه (${discoveredDevices.size})",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
@@ -247,14 +247,14 @@ fun SenderScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "正在扫描局域网接收端...或在上方手动输入 IP",
+                            text = "در حال جستجوی دستگاه‌ها... یا آی‌پی را دستی وارد کنید",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
                     }
                 } else {
                     Text(
-                        text = "💡 点击下方接收端卡片选择，或直接点击『一键投屏』开始",
+                        text = "💡 روی کارت دستگاه بزنید یا دکمه ارسال سریع را فشار دهید",
                         fontSize = 11.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(bottom = 6.dp)
@@ -282,7 +282,7 @@ fun SenderScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = if (dev.ipAddress == localIp) "本机" else dev.deviceName,
+                                        text = if (dev.ipAddress == localIp) "همین دستگاه" else dev.deviceName,
                                         fontWeight = FontWeight.Bold,
                                         color = TextPrimary,
                                         fontSize = 14.sp,
@@ -305,7 +305,7 @@ fun SenderScreen(
                                 }
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "${dev.ipAddress}:${dev.port} • 延迟: ${dev.pingMs}ms",
+                                    text = "${dev.ipAddress}:${dev.port} • تاخیر: ${dev.pingMs}ms",
                                     fontSize = 12.sp,
                                     color = TextSecondary
                                 )
@@ -326,7 +326,7 @@ fun SenderScreen(
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = if (isSelected && isStreaming) "停止投屏" else "一键投屏",
+                                    text = if (isSelected && isStreaming) "توقف ارسال" else "ارسال سریع",
                                     color = if (isSelected && isStreaming) Color.White else Color.Black,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
@@ -342,10 +342,10 @@ fun SenderScreen(
 
         // Action Button: Start / Stop Stream
         val buttonText = when {
-            isStreaming -> "停止推流"
-            !isInputValid -> "请在上方输入合法的接收端 IP 及端口"
-            config.targetIp.isNotEmpty() -> if (viewModel.isQuestDevice) "启动Quest画面投屏" else "启动画面投屏"
-            else -> "请在上方选择或输入接收端 IP"
+            isStreaming -> "توقف ارسال تصویر"
+            !isInputValid -> "لطفاً آی‌پی و پورت معتبر وارد کنید"
+            config.targetIp.isNotEmpty() -> if (viewModel.isQuestDevice) "شروع ارسال تصویر کوئست" else "شروع ارسال تصویر"
+            else -> "آی‌پی گیرنده را انتخاب یا وارد کنید"
         }
 
         Button(
@@ -388,7 +388,7 @@ fun SenderScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "选择投屏画面 (Quest)",
+                    text = "انتخاب تصویر ارسالی (کوئست)",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
@@ -416,8 +416,6 @@ fun SenderScreen(
             }
         }
 
-
-
         AnimatedVisibility(visible = !isStreaming) {
             // Hardware Video Encoder Settings Card
             Card(
@@ -435,7 +433,7 @@ fun SenderScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "硬件编码设置",
+                        text = "تنظیمات انکودر تصویر",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = TextPrimary
                     )
@@ -462,7 +460,7 @@ fun SenderScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Column {
                                     Text(
-                                        text = "自动匹配编码器:",
+                                        text = "انکودر انتخاب خودکار:",
                                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                         color = NeonCyan
                                     )
@@ -475,18 +473,18 @@ fun SenderScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "硬件加速: ${if (c.isHardwareAccelerated) "是 (硬件解码芯片)" else "否 (软件编码)"}",
+                                text = "شتاب سخت‌افزاری: ${if (c.isHardwareAccelerated) "بله (تراشه سخت‌افزاری)" else "خیر (نرم‌افزاری)"}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
                             Text(
-                                text = "最高帧率: ${c.maxFrameRate} FPS",
+                                text = "حداکثر فریم: ${c.maxFrameRate} FPS",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "支持分辨率范围:",
+                                text = "محدوده رزولوشن پشتیبانی‌شده:",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -502,7 +500,7 @@ fun SenderScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Codec selection
-                Text("编码格式", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("فرمت کدگذاری", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
@@ -528,7 +526,7 @@ fun SenderScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Bitrate Mode Selection
-                Text("码率控制模式", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("حالت کنترل بیت‌ریت", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
@@ -544,7 +542,7 @@ fun SenderScreen(
                             onClick = { if (isSupported) viewModel.updateBitrateMode(mode) },
                             label = { 
                                 Text(
-                                    text = if (isSupported) mode.displayName else "${mode.name} (当前格式不支持)", 
+                                    text = if (isSupported) mode.displayName else "${mode.name} (پشتیبانی نمی‌شود)", 
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 11.sp
                                 ) 
@@ -564,7 +562,7 @@ fun SenderScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Transport Protocol Selection
-                Text("传输协议", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("پروتکل انتقال", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
@@ -599,7 +597,7 @@ fun SenderScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("推流码率", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("بیت‌ریت ارسال", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Text(
                         "${config.bitrateKbps / 1000} Mbps",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
@@ -646,9 +644,9 @@ fun SenderScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Frame rate (Auto Native, 30, 60, 72, 90, 120 FPS)
+                // Frame rate
                 val maxFpsVal = caps?.maxFrameRate ?: 120
-                Text("目标帧率", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("فریم‌ریت هدف", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 @OptIn(ExperimentalLayoutApi::class)
                 FlowRow(
@@ -658,7 +656,7 @@ fun SenderScreen(
                 ) {
                     val fpsOptions = remember(maxFpsVal) {
                         listOf(
-                            0 to "原生帧率",
+                            0 to "فریم اصلی",
                             60 to "60 FPS",
                             72 to "72 FPS",
                             90 to "90 FPS",
@@ -695,7 +693,7 @@ fun SenderScreen(
                         )
                     }
 
-                    Text("视频纵横比", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("نسبت تصویر", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Spacer(modifier = Modifier.height(2.dp))
 
                     @OptIn(ExperimentalLayoutApi::class)
@@ -728,7 +726,7 @@ fun SenderScreen(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text("推流分辨率", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("رزولوشن ارسال", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Spacer(modifier = Modifier.height(2.dp))
 
                     val filteredResolutions = remember(selectedAspectRatio, resolutionOptions) {
@@ -761,7 +759,7 @@ fun SenderScreen(
                         }
                     }
                 } else {
-                    Text("推流分辨率", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("رزولوشن ارسال", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
                     resolutionOptions.forEach { res ->
                         val isSupported = caps?.let { res.width <= it.maxWidth && res.height <= it.maxHeight } ?: true
@@ -782,7 +780,7 @@ fun SenderScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (isSupported) res.displayName else "${res.displayName} (⚠️ 编码芯片不支持此分辨率)",
+                                text = if (isSupported) res.displayName else "${res.displayName} (رزولوشن پشتیبانی نمی‌شود)",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isSupported) TextPrimary else TextSecondary.copy(alpha = 0.5f)
                             )
@@ -830,7 +828,7 @@ fun SenderScreen(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "导出诊断日志",
+                    text = "خروجی گرفتن از لاگ",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -877,6 +875,17 @@ fun SenderScreen(
                 )
             }
         }
+
+        // امضای سازنده در پایین صفحه
+        Text(
+            text = "made by @catboyxiokio",
+            color = TextSecondary,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 16.dp)
+        )
     }
 }
 
