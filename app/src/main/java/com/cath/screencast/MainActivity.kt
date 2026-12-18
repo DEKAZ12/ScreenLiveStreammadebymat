@@ -24,7 +24,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -100,7 +102,6 @@ class MainActivity : ComponentActivity() {
 
         checkAndRequestPermissions()
 
-        // Bind Services
         val senderIntent = Intent(this, QuestSenderService::class.java)
         bindService(senderIntent, senderConnection, Context.BIND_AUTO_CREATE)
 
@@ -109,117 +110,119 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val density = LocalDensity.current
-            // Clamp font scale to prevent large text from breaking the layout on different DPI/font settings
             val customDensity = Density(
                 density = density.density,
                 fontScale = density.fontScale.coerceIn(0.85f, 1.15f)
             )
-            CompositionLocalProvider(LocalDensity provides customDensity) {
+            CompositionLocalProvider(
+                LocalDensity provides customDensity,
+                LocalLayoutDirection provides LayoutDirection.Rtl
+            ) {
                 QuestCastTheme {
                     val currentMode by viewModel.currentMode.collectAsState()
 
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = DarkObsidian,
-                    bottomBar = {
-                        if (!(currentMode == AppMode.MOBILE_RECEIVER && isReceiverListeningState)) {
-                            NavigationBar(
-                                containerColor = DarkCyberSurface,
-                                contentColor = TextPrimary,
-                                modifier = Modifier.testTag("app_navigation_bar")
-                            ) {
-                                val senderLabel = if (viewModel.isQuestDevice) "Quest 发送端" else "发送端"
-                                val receiverLabel = if (viewModel.isQuestDevice) "手机接收端" else "接收端"
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = DarkObsidian,
+                        bottomBar = {
+                            if (!(currentMode == AppMode.MOBILE_RECEIVER && isReceiverListeningState)) {
+                                NavigationBar(
+                                    containerColor = DarkCyberSurface,
+                                    contentColor = TextPrimary,
+                                    modifier = Modifier.testTag("app_navigation_bar")
+                                ) {
+                                    val senderLabel = if (viewModel.isQuestDevice) "فرستنده کوئست" else "فرستنده"
+                                    val receiverLabel = if (viewModel.isQuestDevice) "گیرنده گوشی" else "گیرنده"
 
-                                NavigationBarItem(
-                                    selected = currentMode == AppMode.QUEST_SENDER,
-                                    onClick = { viewModel.setAppMode(AppMode.QUEST_SENDER) },
-                                    icon = { Icon(Icons.Default.Cast, contentDescription = "Sender") },
-                                    label = { Text(senderLabel, fontWeight = FontWeight.Bold) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Color.Black,
-                                        selectedTextColor = NeonCyan,
-                                        indicatorColor = NeonCyan,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                    NavigationBarItem(
+                                        selected = currentMode == AppMode.QUEST_SENDER,
+                                        onClick = { viewModel.setAppMode(AppMode.QUEST_SENDER) },
+                                        icon = { Icon(Icons.Default.Cast, contentDescription = "فرستنده") },
+                                        label = { Text(senderLabel, fontWeight = FontWeight.Bold) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Color.Black,
+                                            selectedTextColor = NeonCyan,
+                                            indicatorColor = NeonCyan,
+                                            unselectedIconColor = TextSecondary,
+                                            unselectedTextColor = TextSecondary
+                                        )
                                     )
-                                )
 
-                                NavigationBarItem(
-                                    selected = currentMode == AppMode.MOBILE_RECEIVER,
-                                    onClick = { viewModel.setAppMode(AppMode.MOBILE_RECEIVER) },
-                                    icon = { Icon(Icons.Default.PhoneAndroid, contentDescription = "Receiver") },
-                                    label = { Text(receiverLabel, fontWeight = FontWeight.Bold) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = Color.Black,
-                                        selectedTextColor = LiveGreen,
-                                        indicatorColor = LiveGreen,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                    NavigationBarItem(
+                                        selected = currentMode == AppMode.MOBILE_RECEIVER,
+                                        onClick = { viewModel.setAppMode(AppMode.MOBILE_RECEIVER) },
+                                        icon = { Icon(Icons.Default.PhoneAndroid, contentDescription = "گیرنده") },
+                                        label = { Text(receiverLabel, fontWeight = FontWeight.Bold) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = Color.Black,
+                                            selectedTextColor = LiveGreen,
+                                            indicatorColor = LiveGreen,
+                                            unselectedIconColor = TextSecondary,
+                                            unselectedTextColor = TextSecondary
+                                        )
                                     )
-                                )
+                                }
                             }
                         }
-                    }
-                ) { innerPadding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(if (currentMode == AppMode.MOBILE_RECEIVER && isReceiverListeningState) PaddingValues(0.dp) else innerPadding)
-                    ) {
-                        when (currentMode) {
-                            AppMode.QUEST_SENDER -> {
-                                SenderScreen(
-                                    viewModel = viewModel,
-                                    isStreaming = isSenderStreamingState,
-                                    onStartStreamRequested = { intent ->
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                            startForegroundService(intent)
-                                        } else {
-                                            startService(intent)
+                    ) { innerPadding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(if (currentMode == AppMode.MOBILE_RECEIVER && isReceiverListeningState) PaddingValues(0.dp) else innerPadding)
+                        ) {
+                            when (currentMode) {
+                                AppMode.QUEST_SENDER -> {
+                                    SenderScreen(
+                                        viewModel = viewModel,
+                                        isStreaming = isSenderStreamingState,
+                                        onStartStreamRequested = { intent ->
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                                startForegroundService(intent)
+                                            } else {
+                                                startService(intent)
+                                            }
+                                            isSenderStreamingState = true
+                                        },
+                                        onStopStreamRequested = {
+                                            val stopIntent = Intent(this@MainActivity, QuestSenderService::class.java).apply {
+                                                action = QuestSenderService.ACTION_STOP
+                                            }
+                                            startService(stopIntent)
+                                            isSenderStreamingState = false
                                         }
-                                        isSenderStreamingState = true
-                                    },
-                                    onStopStreamRequested = {
-                                        val stopIntent = Intent(this@MainActivity, QuestSenderService::class.java).apply {
-                                            action = QuestSenderService.ACTION_STOP
+                                    )
+                                }
+                                AppMode.MOBILE_RECEIVER -> {
+                                    ReceiverScreen(
+                                        viewModel = viewModel,
+                                        receiverService = receiverService,
+                                        isListening = isReceiverListeningState,
+                                        onStartListening = { port, record ->
+                                            val serviceIntent = Intent(this@MainActivity, QuestReceiverService::class.java).apply {
+                                                putExtra(QuestReceiverService.EXTRA_LISTEN_PORT, port)
+                                                putExtra(QuestReceiverService.EXTRA_RECORD_ENABLED, record)
+                                                putExtra(QuestReceiverService.EXTRA_LOW_LATENCY_MODE, viewModel.receiverConfig.value.lowLatencyMode)
+                                                putExtra(QuestReceiverService.EXTRA_JITTER_BUFFER_MS, viewModel.receiverConfig.value.jitterBufferMs)
+                                                putExtra(QuestReceiverService.EXTRA_PROTOCOL, viewModel.receiverConfig.value.protocol.name)
+                                            }
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                                startForegroundService(serviceIntent)
+                                            } else {
+                                                startService(serviceIntent)
+                                            }
+                                            isReceiverListeningState = true
+                                        },
+                                        onStopListening = {
+                                            receiverService?.stopListening()
+                                            stopService(Intent(this@MainActivity, QuestReceiverService::class.java))
+                                            isReceiverListeningState = false
                                         }
-                                        startService(stopIntent)
-                                        isSenderStreamingState = false
-                                    }
-                                )
-                            }
-                            AppMode.MOBILE_RECEIVER -> {
-                                ReceiverScreen(
-                                    viewModel = viewModel,
-                                    receiverService = receiverService,
-                                    isListening = isReceiverListeningState,
-                                    onStartListening = { port, record ->
-                                        val serviceIntent = Intent(this@MainActivity, QuestReceiverService::class.java).apply {
-                                            putExtra(QuestReceiverService.EXTRA_LISTEN_PORT, port)
-                                            putExtra(QuestReceiverService.EXTRA_RECORD_ENABLED, record)
-                                            putExtra(QuestReceiverService.EXTRA_LOW_LATENCY_MODE, viewModel.receiverConfig.value.lowLatencyMode)
-                                            putExtra(QuestReceiverService.EXTRA_JITTER_BUFFER_MS, viewModel.receiverConfig.value.jitterBufferMs)
-                                            putExtra(QuestReceiverService.EXTRA_PROTOCOL, viewModel.receiverConfig.value.protocol.name)
-                                        }
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                            startForegroundService(serviceIntent)
-                                        } else {
-                                            startService(serviceIntent)
-                                        }
-                                        isReceiverListeningState = true
-                                    },
-                                    onStopListening = {
-                                        receiverService?.stopListening()
-                                        stopService(Intent(this@MainActivity, QuestReceiverService::class.java))
-                                        isReceiverListeningState = false
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
             }
         }
     }
