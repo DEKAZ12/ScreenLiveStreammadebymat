@@ -54,13 +54,13 @@ fun ReceiverStatsOverlay(viewModel: MainViewModel, videoWidth: Int, videoHeight:
             color = Color.White
         )
         Text(
-            text = "码率:${String.format("%.1fM", stats.bitrateMbps)}",
+            text = "بیت‌ریت:${String.format("%.1fM", stats.bitrateMbps)}",
             fontSize = 8.sp,
             lineHeight = 8.sp,
             color = Color.White
         )
         Text(
-            text = "Ping:${stats.rttMs}ms",
+            text = "پینگ:${stats.rttMs}ms",
             fontSize = 8.sp,
             lineHeight = 8.sp,
             color = Color.White
@@ -243,7 +243,7 @@ fun ReceiverScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.Stop,
-                    contentDescription = "Stop Listening",
+                    contentDescription = "توقف دریافت",
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -267,7 +267,7 @@ fun ReceiverScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("协议:", fontSize = 12.sp, color = TextSecondary)
+                        Text("پروتکل:", fontSize = 12.sp, color = TextSecondary)
                         com.cath.screencast.model.TransportProtocol.values().forEach { proto ->
                             val selected = receiverConfig.protocol == proto
                             Surface(
@@ -288,7 +288,7 @@ fun ReceiverScreen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     
-                    // Low Latency Mode switch (Unchecked by default, uses 2-second large buffer)
+                    // Low Latency Mode switch
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -306,12 +306,12 @@ fun ReceiverScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Column {
                                 Text(
-                                    text = "低延迟模式",
+                                    text = "حالت کم‌تاخیر",
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = if (receiverConfig.lowLatencyMode) "极速直出 (~20ms)" else "已开启2秒大缓冲 (抗弱网与剧烈运动卡顿)",
+                                    text = if (receiverConfig.lowLatencyMode) "خروجی سریع (~20ms)" else "بافر ۲ ثانیه‌ای فعال است (ضد لگ شبکه ضعیف)",
                                     fontSize = 10.sp,
                                     color = if (receiverConfig.lowLatencyMode) NeonCyan else TextSecondary
                                 )
@@ -347,12 +347,12 @@ fun ReceiverScreen(
                             Spacer(modifier = Modifier.width(6.dp))
                             Column {
                                 Text(
-                                    text = "同时录制到本地",
+                                    text = "ضبط همزمان در دستگاه",
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = TextPrimary
                                 )
                                 Text(
-                                    text = "保存至 Movies/QuestCast/",
+                                    text = "ذخیره در Movies/QuestCast/",
                                     fontSize = 10.sp,
                                     color = TextSecondary
                                 )
@@ -377,13 +377,13 @@ fun ReceiverScreen(
                     ) {
                         Column(modifier = Modifier.padding(start = 8.dp)) {
                             Text(
-                                text = "本地 IP: $localIp",
+                                text = "آی‌پی دستگاه: $localIp",
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                                 color = TextPrimary
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    text = "端口: ",
+                                    text = "پورت: ",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = TextSecondary
                                 )
@@ -427,13 +427,22 @@ fun ReceiverScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "启动接收",
+                                text = "شروع دریافت",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Text(
+                        text = "made by @catboyxiokio",
+                        color = TextSecondary,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
                 }
             }
         }
