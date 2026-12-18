@@ -16,30 +16,30 @@ object DeviceUtils {
 
 enum class VideoCodec(val displayName: String, val mimeType: String) {
     H264("H.264 / AVC", "video/avc"),
-    H265("H.265 / HEVC (推荐)", "video/hevc")
+    H265("H.265 / HEVC (پیشنهادی)", "video/hevc")
 }
 
 enum class EyeCrop(val displayName: String, val sysPropValue: Int) {
-    BOTH("双眼", 2),
-    LEFT("左眼", 0),
-    RIGHT("右眼", 1)
+    BOTH("دوچشمی", 2),
+    LEFT("چشم چپ", 0),
+    RIGHT("چشم راست", 1)
 }
 
 data class VideoResolution(val displayName: String, val width: Int, val height: Int, val category: String = "") {
     companion object {
-        val DEFAULT = VideoResolution("原生 100%", 0, 0, "")
+        val DEFAULT = VideoResolution("اندازه اصلی 100%", 0, 0, "")
     }
 }
 
 enum class BitrateMode(val displayName: String, val modeInt: Int) {
-    CBR("CBR 恒定码率 (网络平稳)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR),
-    VBR("VBR 动态码率 (省资源)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR),
-    CQ("CQ 恒定质量 (画质平稳)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CQ)
+    CBR("CBR بیت‌ریت ثابت (شبکه پایدار)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR),
+    VBR("VBR بیت‌ریت متغیر (کم‌مصرف)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR),
+    CQ("CQ کیفیت ثابت (تصویر پایدار)", MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CQ)
 }
 
 enum class TransportProtocol(val displayName: String) {
-    TCP("TCP (低丢包)"),
-    UDP("UDP (带FEC, 低延迟)")
+    TCP("TCP (کم‌افت بسته)"),
+    UDP("UDP (با FEC، کم‌تأخیر)")
 }
 
 data class StreamConfig(
@@ -47,7 +47,7 @@ data class StreamConfig(
     val bitrateKbps: Int = 16000, // 16 Mbps default
     val bitrateMode: BitrateMode = BitrateMode.VBR, // VBR default
     val frameRate: Int = 0, // 0 = Match Native (72/90/120 FPS)
-    val eyeCrop: EyeCrop = EyeCrop.BOTH,
+    val eyeCrop: EyeCrop = EyeCrop.RIGHT, // پیش‌فرض: تک‌چشمی (چشم راست)
     val resolution: VideoResolution = VideoResolution.DEFAULT,
     val targetIp: String = "192.168.1.100",
     val targetPort: Int = 8888,
@@ -114,7 +114,7 @@ data class EncoderCapabilities(
 
             if (selectedInfo == null) {
                 return EncoderCapabilities(
-                    encoderName = "Default Encoder",
+                    encoderName = "انکودر پیش‌فرض",
                     isHardwareAccelerated = true,
                     minWidth = 128,
                     maxWidth = 4096,
@@ -220,33 +220,13 @@ data class StreamStats(
     val totalFrames: Long = 0,
     val droppedFrames: Long = 0,
     val packetLossPercent: Float = 0f,
-    // ---- Phase-3 loss / RTT diagnostics (additive; legacy fields preserved) ----
-    /** Frames we gave up on after STALE_FRAME_TIMEOUT_MS with parts missing. */
     val lossTimeoutPercent: Float = 0f,
-    /** Frames we proactively dropped to stay under the byte budget. */
     val lossEvictedPercent: Float = 0f,
-    /**
-     * Network-layer loss estimate from sender-initiated RTT probes.
-     * This is the SOLE source of truth for link loss — the earlier
-     * frameSeq-gap heuristic was removed because a dispatcher /
-     * listener race produced phantom 95%+ values.
-     */
     val lossNetworkPercent: Float = 0f,
-    /** Current sum of expected bytes for all unfinished assemblies. */
     val inFlightBytes: Long = 0,
-    /** Wall-clock time at which this snapshot was created (UI uses to avoid stale overlays). */
     val statsTimestampMs: Long = 0,
-    /**
-     * Latest rolling RTT in milliseconds from the sender-side
-     * UdpRttProbe. Mirrored to the receiver HUD via FLAG_PING_STATS
-     * beacons (one per second) so the receiver can show real link
-     * latency instead of the wall-clock delta that used to clamp at
-     * 1000 ms. 0 means "no beacon received yet".
-     */
     val rttMs: Int = 0,
-    /** Indicates if receiver is currently in 20s stream loss timeout countdown */
     val isTimeoutCounting: Boolean = false,
-    /** Remaining seconds in the disconnect countdown */
     val timeoutRemainingSec: Int = 0
 )
 
